@@ -1,0 +1,70 @@
+[
+  {
+    "id": "mk_min_obrigatorio_icms7",
+    "description": "Quando markup atual abaixo do minimo, aplica minimo obrigatorio",
+    "context": {
+      "customer_uf": "SP",
+      "icms_percent": 7.0,
+      "current_cost": 100.0,
+      "last_sale_price": 150.0,
+      "last_sale_date_days_ago": 20,
+      "product_avg_sale_price": null
+    },
+    "expected": {
+      "motivo_recomendacao": "aplicacao_markup_minimo_obrigatorio",
+      "markup_recomendado": 1.75,
+      "preco_sugerido": 175.0
+    }
+  },
+  {
+    "id": "reajuste_12_percent_apos_12_meses",
+    "description": "Quando ultima venda passou 12 meses, aplicar reajuste de 12%",
+    "context": {
+      "customer_uf": "PA",
+      "icms_percent": 7.0,
+      "current_cost": 793.95,
+      "last_sale_price": 1636.36,
+      "last_sale_date_days_ago": 592,
+      "product_avg_sale_price": null
+    },
+    "expected": {
+      "motivo_recomendacao": "ultima_venda_acima_12_meses_reajuste_12_percent",
+      "markup_recomendado": 2.3084,
+      "preco_sugerido": 1832.72
+    }
+  },
+  {
+    "id": "acima_maximo_recente_mantem_preco",
+    "description": "Quando markup atual acima do maximo e venda recente, manter preco praticado",
+    "context": {
+      "customer_uf": "SC",
+      "icms_percent": 7.0,
+      "current_cost": 100.0,
+      "last_sale_price": 260.0,
+      "last_sale_date_days_ago": 45,
+      "product_avg_sale_price": null
+    },
+    "expected": {
+      "motivo_recomendacao": "acima_markup_maximo_mantem_preco",
+      "markup_recomendado": 2.6,
+      "preco_sugerido": 260.0
+    }
+  },
+  {
+    "id": "sem_historico_media_produto_com_clamp",
+    "description": "Sem historico cliente-produto usa media do produto e respeita faixa",
+    "context": {
+      "customer_uf": "SP",
+      "icms_percent": 18.0,
+      "current_cost": 544.8783,
+      "last_sale_price": null,
+      "last_sale_date_days_ago": null,
+      "product_avg_sale_price": 880.90343
+    },
+    "expected": {
+      "motivo_recomendacao": "sem_historico_cliente_media_produto",
+      "markup_recomendado": 2.0,
+      "preco_sugerido": 1089.76
+    }
+  }
+]

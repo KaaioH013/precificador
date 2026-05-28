@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Precificador</title>
+    <style>
+      :root {
+        --bg: #f6f2ea;
+        --panel: #fffaf1;
+        --line: #d8cdb8;
+        --text: #25201b;
+        --muted: #6d6458;
+        --accent: #0f6b5b;
+        --accent-strong: #0b5244;
+        --ok: #1e7d5f;
+        --warn: #9f6a00;
+        --err: #9c2e2e;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background:
+          radial-gradient(circle at 15% 10%, #efe3cf 0%, rgba(239, 227, 207, 0) 35%),
+          radial-gradient(circle at 90% 0%, #f4e9d7 0%, rgba(244, 233, 215, 0) 42%),
+          var(--bg);
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 28px auto;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 12px 32px rgba(39, 31, 21, 0.07);
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 46px;
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+      }
+      .header {
+        margin-bottom: 16px;
+      }
+      .status {
+        margin: 8px 0 16px;
+        padding: 12px;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--muted);
+      }
+      .status strong {
+        color: var(--text);
+      }
+      .form {
+        display: grid;
+        gap: 12px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 12px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      input, button {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        font-size: 16px;
+      }
+      button {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition: background 0.15s ease;
+      }
+      button:hover {
+        background: var(--accent-strong);
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .ghost-btn {
+        background: #fff;
+        color: var(--accent-strong);
+        border: 1px solid var(--line);
+      }
+      .ghost-btn:hover {
+        background: #f8f6f2;
+      }
+      .top-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .content {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 16px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      h3 {
+        margin: 0 0 10px;
+        font-size: 32px;
+        letter-spacing: -0.02em;
+      }
+      .result {
+        min-height: 150px;
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .metric {
+        border: 1px solid #ece3d5;
+        border-radius: 10px;
+        padding: 10px;
+      }
+      .metric strong {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 3px;
+      }
+      .metric span {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .meta {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #e8ddcb;
+      }
+      .item {
+        margin: 7px 0;
+        line-height: 1.4;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .badge-ok {
+        background: #e8f6ef;
+        color: var(--ok);
+      }
+      .badge-warn {
+        background: #fff4df;
+        color: var(--warn);
+      }
+      .badge-err {
+        background: #fde9e9;
+        color: var(--err);
+      }
+      .history-list {
+        display: grid;
+        gap: 8px;
+        max-height: 420px;
+        overflow: auto;
+      }
+      .history-item {
+        border: 1px solid #ecdfca;
+        border-radius: 10px;
+        padding: 9px;
+        background: #fffdfa;
+        cursor: pointer;
+      }
+      .history-item:hover {
+        border-color: #d8c3a1;
+      }
+      .history-title {
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .history-sub {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 960px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 760px) {
+        h1 {
+          font-size: 36px;
+        }
+        h3 {
+          font-size: 28px;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+        .top-actions {
+          justify-content: stretch;
+        }
+        .top-actions .ghost-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="header">
+        <h1>Precificador</h1>
+        <p class="subtitle">Valide rapidamente o melhor preco por cliente e produto.</p>
+      </div>
+
+      <div class="status" id="cacheStatus"><strong>Cache:</strong> carregando...</div>
+
+      <form id="pricingForm" class="form">
+        <div class="row">
+          <div class="field">
+            <label for="cliente">Cliente ID</label>
+            <input id="cliente" placeholder="Ex.: 31592" />
+          </div>
+          <div class="field">
+            <label for="produto">Produto ID</label>
+            <input id="produto" placeholder="Ex.: 3164011008" />
+          </div>
+          <button id="btn" type="submit">Precificar</button>
+        </div>
+
+        <div class="top-actions">
+          <button class="ghost-btn" id="clearHistoryBtn" type="button">Limpar historico local</button>
+        </div>
+      </form>
+
+      <div class="content">
+        <section>
+          <h3>Resultado</h3>
+          <div class="card result" id="out">Aguardando consulta...</div>
+        </section>
+
+        <aside>
+          <h3>Historico</h3>
+          <div class="card">
+            <div class="small">Ultimas consultas salvas no navegador. Clique para reutilizar.</div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      const btn = document.getElementById('btn');
+      const out = document.getElementById('out');
+      const cacheStatus = document.getElementById('cacheStatus');
+      const pricingForm = document.getElementById('pricingForm');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const HISTORY_KEY = 'precificador_history_v1';
+      const HISTORY_LIMIT = 12;
+
+      const moneyFmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const intFmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+      function fmtMoney(value) {
+        if (value === null || value === undefined) return '-';
+        return moneyFmt.format(value);
+      }
+
+      function fmtMarkup(value) {
+        if (value === null || value === undefined) return '-';
+        return moneyFmt.format(value);
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return '-';
+        const d = new Date(iso);
+        return d.toLocaleDateString('pt-BR');
+      }
+
+      function fmtDateTime(iso) {
+        if (!iso) return '-';
+        const d = new Date(iso);
+        return `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR')}`;
+      }
+
+      function friendlyReason(code) {
+        const map = {
+          ultima_venda_recente_preco_mantido: 'ultima venda recente - preco mantido',
+          transicao_gradual_10_percent: 'transicao gradual de preco (~10%)',
+          aplicacao_markup_minimo: 'aplicacao do markup minimo',
+          aplicacao_markup_minimo_obrigatorio: 'markup abaixo da faixa - aplicado minimo obrigatorio',
+          markup_dentro_da_faixa: 'markup dentro da faixa permitida',
+          acima_markup_maximo_mantem_preco: 'markup acima da faixa - mantido ultimo preco praticado',
+          acima_markup_maximo_reajuste_12_meses: 'markup acima da faixa - ultimo preco reajustado em 12% (mais de 12 meses)',
+          ultima_venda_acima_12_meses_reajuste_12_percent: 'ultima venda acima de 12 meses - reajuste de 12% aplicado',
+          sem_historico_cliente_media_produto: 'sem historico do cliente - media do produto aplicada',
+          sem_historico_usando_markup_minimo: 'sem historico - markup minimo aplicado'
+        };
+        return map[code] || code || '-';
+      }
+
+      function reasonBadge(code) {
+        if (!code) return '<span class="badge badge-ok">Sem classificacao</span>';
+        if (code.includes('sem_historico')) return '<span class="badge badge-warn">Sem historico direto</span>';
+        if (code.includes('minimo')) return '<span class="badge badge-warn">Protecao de margem</span>';
+        if (code.includes('12_meses')) return '<span class="badge badge-ok">Reajuste anual aplicado</span>';
+        return '<span class="badge badge-ok">Regra padrao</span>';
+      }
+
+      function readHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_err) {
+          return [];
+        }
+      }
+
+      function writeHistory(items) {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
+      }
+
+      function pushHistory(entry) {
+        const items = readHistory();
+        const filtered = items.filter(it => !(it.cliente_id === entry.cliente_id && it.produto_id === entry.produto_id));
+        filtered.unshift(entry);
+        writeHistory(filtered);
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const items = readHistory();
+        if (!items.length) {
+          historyList.innerHTML = '<div class="empty">Nenhuma consulta salva ainda.</div>';
+          return;
+        }
+
+        historyList.innerHTML = items.map((item) => `
+          <div class="history-item" data-cliente="${item.cliente_id}" data-produto="${item.produto_id}">
+            <div class="history-title">${item.cliente_id} / ${item.produto_id}</div>
+            <div class="history-sub">${fmtDateTime(item.ts)} | ICMS ${item.icms_percent}% | Preco ${fmtMoney(item.preco_sugerido)}</div>
+          </div>
+        `).join('');
+
+        historyList.querySelectorAll('.history-item').forEach((el) => {
+          el.addEventListener('click', () => {
+            document.getElementById('cliente').value = el.dataset.cliente;
+            document.getElementById('produto').value = el.dataset.produto;
+          });
+        });
+      }
+
+      function renderResult(data) {
+        const sourceLabel = data.ultima_venda ? 'Historico direto do cliente' : 'Fallback por historico agregado';
+        out.innerHTML = `
+          <div class="result-grid">
+            <div class="metric">
+              <strong>Preco sugerido</strong>
+              <span>${fmtMoney(data.preco_sugerido)}</span>
+            </div>
+            <div class="metric">
+              <strong>Custo atual</strong>
+              <span>${fmtMoney(data.custo_atual)}</span>
+            </div>
+            <div class="metric">
+              <strong>Markup recomendado</strong>
+              <span>${fmtMarkup(data.markup_recomendado)}</span>
+            </div>
+            <div class="metric">
+              <strong>ICMS</strong>
+              <span>${data.icms_percent != null ? intFmt.format(data.icms_percent) + '%' : '-'}</span>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="item"><strong>Ultima venda:</strong> ${fmtMoney(data.ultima_venda?.price)}</div>
+            <div class="item"><strong>Data da ultima venda:</strong> ${fmtDate(data.ultima_venda?.date)}</div>
+            <div class="item"><strong>Markup atual:</strong> ${fmtMarkup(data.markup_atual)}</div>
+            <div class="item"><strong>Faixa de markup:</strong> ${fmtMarkup(data.markup_minimo)} a ${fmtMarkup(data.markup_maximo)}</div>
+            <div class="item"><strong>Desconto maximo permitido:</strong> ${fmtMoney(data.desconto_maximo_permitido)}</div>
+            <div class="item"><strong>Motivo:</strong> ${friendlyReason(data.motivo_recomendacao)}</div>
+            <div class="item"><strong>Status:</strong> ${reasonBadge(data.motivo_recomendacao)}</div>
+            <div class="item"><strong>Origem da recomendacao:</strong> ${sourceLabel}</div>
+          </div>
+        `;
+      }
+
+      async function loadCacheStatus() {
+        try {
+          const res = await fetch('/cache-status');
+          const data = await res.json();
+          cacheStatus.innerHTML = `<strong>Ultima atualizacao do cache:</strong> ${data.updated_at ? fmtDateTime(data.updated_at) : 'nao disponivel'}`;
+        } catch (_err) {
+          cacheStatus.innerHTML = '<strong>Ultima atualizacao do cache:</strong> erro ao consultar';
+        }
+      }
+
+      async function submitPricing() {
+        const cliente = document.getElementById('cliente').value.trim();
+        const produto = document.getElementById('produto').value.trim();
+
+        if (!cliente || !produto) {
+          out.innerHTML = '<div class="item">Preencha cliente e produto.</div>';
+          return;
+        }
+
+        const url = `/precificar?cliente_id=${encodeURIComponent(cliente)}&produto_id=${encodeURIComponent(produto)}`;
+        out.innerHTML = '<div class="item">Consultando...</div>';
+        btn.disabled = true;
+        btn.textContent = 'Consultando...';
+
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (!res.ok) {
+            out.innerHTML = `<div class="item">Erro: ${data.detail || 'Falha na consulta'}</div>`;
+            return;
+          }
+
+          renderResult(data);
+          pushHistory({
+            cliente_id: cliente,
+            produto_id: produto,
+            preco_sugerido: data.preco_sugerido,
+            icms_percent: data.icms_percent,
+            ts: new Date().toISOString(),
+          });
+        } catch (err) {
+          out.innerHTML = `<div class="item">Erro: ${err}</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Precificar';
+        }
+      }
+
+      pricingForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await submitPricing();
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        localStorage.removeItem(HISTORY_KEY);
+        renderHistory();
+      });
+
+      loadCacheStatus();
+      renderHistory();
+    </script>
+  </body>
+</html>
